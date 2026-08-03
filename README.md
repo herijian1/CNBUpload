@@ -1,5 +1,5 @@
 
-#CNB图床插件
+# CNB图床插件
 
 ![访客数](https://count.getloli.com/get/@CNBUpload)
 
