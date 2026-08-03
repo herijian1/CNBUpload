@@ -88,7 +88,6 @@ class CNB:
                         except json.JSONDecodeError:
                             logger.error(f"[CNB] API返回的不是JSON: {text[:500]}")
                             return None
-                        # CNB API 返回结构: {"assets": {...}, "upload_url": "..."}
                         if data and ("upload_url" in data or "data" in data):
                             return data
                         else:
@@ -109,29 +108,23 @@ class CNB:
 
         md5 = self._md5(file_data)
 
-        # 命中缓存
         if md5 in self.cache:
             self.stats["total_saved"] += len(file_data)
             self._save_cache()
             logger.info(f"[CNB] 命中缓存: {self.cache[md5]}")
             return self.cache[md5]
 
-        # 获取上传URL
         result = await self._request_upload_url(file_name, len(file_data))
         if not result:
             self.stats["failed_count"] += 1
             self._save_cache()
             return None
 
-        # CNB API 返回结构: {"assets": {"path": "..."}, "upload_url": "..."}
         upload_url = result.get("upload_url") or result.get("data", {}).get("uploadUrl")
         assets = result.get("assets", {})
         file_url = assets.get("path")
-        # path 可能是相对路径，需要从 base_url 推断正确的图片域名
-        # 例如 base_url=https://api.cnb.cool -> 图片域名 https://cnb.cool
         if file_url and file_url.startswith("/"):
             parsed = urlparse(self.base_url)
-            # 去掉 api. 前缀作为图片域名
             image_host = parsed.netloc.replace("api.", "")
             file_url = f"{parsed.scheme}://{image_host}{file_url}"
 
@@ -141,11 +134,9 @@ class CNB:
             self._save_cache()
             return None
 
-        # 如果API没返回path，尝试从uploadUrl推断
         if not file_url:
             file_url = upload_url.split("?")[0]
 
-        # PUT上传
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.put(
@@ -181,8 +172,6 @@ class CNB:
 
     async def delete(self, url: str) -> None:
         try:
-            # 从URL中提取路径
-            # URL格式: https://image.cnb.cool/{repo}/{path} 或其他
             path = url.split("/")[-1]
             if not path:
                 logger.warning(f"[CNB] 无法从URL提取路径: {url}")
@@ -240,7 +229,6 @@ class CNB:
             await self.delete(r["url"])
             records.remove(r)
 
-        # 清理缓存中不再使用的条目
         active_md5 = {r["md5"] for r in records}
         self.cache = {k: v for k, v in self.cache.items() if k in active_md5}
 
@@ -249,5 +237,4 @@ class CNB:
         return len(expired)
 
 
-# 全局实例（由 __init__.py 初始化）
-cnb_client: CNB = None  # type: ignore
+cnb_client: CNB = None

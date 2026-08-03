@@ -26,7 +26,7 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     "CNBEnable": GsBoolConfig(
         "启用CNB图床",
         "是否启用CNB图床（启用后会覆盖GsCore默认图床设置）",
-        False,
+        True,
     ),
     "CNBAutoClean": GsBoolConfig(
         "自动清理",
@@ -36,7 +36,7 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     "CNBCleanMinutes": GsStrConfig(
         "清理分钟数",
         "自动清理超过该分钟数的图片",
-        "1440",
+        "10",
     ),
 }
 

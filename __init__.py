@@ -12,15 +12,13 @@ from gsuid_core.logger import logger
 from .cnb import CNB
 from .config import cnb_config
 
-# 注册插件（必须在最前面）
 Plugins(
     name="CNBUpload",
     force_prefix=["corecnb图床"],
     allow_empty_prefix=False,
 )
 
-# 导入状态查询指令（模块级别导入，确保SV服务在网页控制台显示）
-from . import cnb_status  # noqa: E402, F401
+from . import cnb_status
 
 _original_pclient = None
 
@@ -93,7 +91,6 @@ def _do_patch():
         return False
 
 
-# 模块导入时立即执行 patch（确保在 segment 被使用前就替换好）
 _patch_result = _do_patch()
 
 
